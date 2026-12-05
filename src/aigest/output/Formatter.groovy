@@ -28,11 +28,9 @@ final class Formatter {
         }
 
         static DirNode fromEntries(List<FileEntry> entries) {
-            List<List<String>> segmentPaths = entries
+            fromSegmentLists(entries
                 .collect { FileEntry e -> Arrays.asList(e.relativePath.split('/')) }
-                .findAll { List<String> segs -> !segs.isEmpty() && !segs.get(0).isEmpty() }
-
-            fromSegmentLists(segmentPaths)
+                .findAll { List<String> segs -> !segs.isEmpty() && !segs.get(0).isEmpty() })
         }
 
         private static DirNode fromSegmentLists(List<List<String>> paths) {

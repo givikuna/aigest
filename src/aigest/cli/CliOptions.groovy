@@ -14,6 +14,7 @@ final class CliOptions {
     final boolean includeGitLogs
     final boolean showHelp
     final boolean showVersion
+    final boolean clean
 
     CliOptions(
         String profileName,
@@ -22,7 +23,8 @@ final class CliOptions {
         Path globalConfigPath,
         boolean includeGitLogs,
         boolean showHelp,
-        boolean showVersion
+        boolean showVersion,
+        boolean clean = false
     ) {
         this.profileName = profileName
         this.repoRoot = repoRoot.toAbsolutePath().normalize()
@@ -31,6 +33,7 @@ final class CliOptions {
         this.includeGitLogs = includeGitLogs
         this.showHelp = showHelp
         this.showVersion = showVersion
+        this.clean = clean
     }
 
     static Path defaultGlobalConfigPath() {

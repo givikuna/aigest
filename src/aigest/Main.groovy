@@ -6,6 +6,9 @@ import aigest.cli.CliOptions
 import aigest.ingest.Ingestor
 import aigest.ingest.Ingestor.IngestReport
 
+import aigest.output.Cleaner
+import aigest.output.Cleaner.CleanReport
+
 import aigest.util.Result
 
 import groovy.transform.CompileStatic
@@ -22,6 +25,7 @@ final class Main {
         abstract <R> R fold(
             Closure<R> onHelp,
             Closure<R> onVersion,
+            Closure<R> onClean,
             Closure<R> onIngest
         )
 
@@ -34,6 +38,10 @@ final class Main {
                 return ShowVersion.INSTANCE
             }
 
+            if (options.clean) {
+                return new RunClean(options)
+            }
+
             new RunIngest(options)
         }
 
@@ -44,7 +52,12 @@ final class Main {
             private ShowHelp() { }
 
             @Override
-            <R> R fold(Closure<R> onHelp, Closure<R> onVersion, Closure<R> onIngest) {
+            <R> R fold(
+                Closure<R> onHelp,
+                Closure<R> onVersion,
+                Closure<R> onClean,
+                Closure<R> onIngest
+            ) {
                 onHelp.call()
             }
 
@@ -57,8 +70,33 @@ final class Main {
             private ShowVersion() { }
 
             @Override
-            <R> R fold(Closure<R> onHelp, Closure<R> onVersion, Closure<R> onIngest) {
+            <R> R fold(
+                Closure<R> onHelp,
+                Closure<R> onVersion,
+                Closure<R> onClean,
+                Closure<R> onIngest
+            ) {
                 onVersion.call()
+            }
+
+        }
+
+        static final class RunClean extends Action {
+
+            final CliOptions options
+
+            RunClean(CliOptions options) {
+                this.options = options
+            }
+
+            @Override
+            <R> R fold(
+                Closure<R> onHelp,
+                Closure<R> onVersion,
+                Closure<R> onClean,
+                Closure<R> onIngest
+            ) {
+                onClean.call(options)
             }
 
         }
@@ -72,7 +110,12 @@ final class Main {
             }
 
             @Override
-            <R> R fold(Closure<R> onHelp, Closure<R> onVersion, Closure<R> onIngest) {
+            <R> R fold(
+                Closure<R> onHelp,
+                Closure<R> onVersion,
+                Closure<R> onClean,
+                Closure<R> onIngest
+            ) {
                 onIngest.call(options)
             }
 
@@ -94,8 +137,8 @@ final class Main {
             .flatMap { Action action -> runAction(action, out) }
             .<Integer>fold(
                 { String error ->
-                         err.println("${Version.NAME}: error: ${error}")
-                         Integer.valueOf(1)
+                    err.println("${Version.NAME}: error: ${error}")
+                    Integer.valueOf(1)
                 },
                 { Integer code -> code }
             ).intValue()
@@ -112,12 +155,28 @@ final class Main {
                 Result.<Integer, String>ok(Integer.valueOf(0))
             },
             { CliOptions opts ->
+                Cleaner.clean(opts.repoRoot).map { CleanReport report ->
+                    out.println(formatCleanReport(report))
+                    Integer.valueOf(0)
+                }
+            },
+            { CliOptions opts ->
                 Ingestor.run(opts).map { IngestReport report ->
                     out.println(formatReport(report))
                     Integer.valueOf(0)
                 }
             }
         )
+    }
+
+    private static String formatCleanReport(CleanReport report) {
+        int count = report.deletedFiles.size()
+        if (count == 0) {
+            return "No aigest-*.xml files found in ${report.targetDir}"
+        }
+
+        String names = report.deletedFiles.collect { it.fileName.toString() }.join(', ')
+        "Removed ${count} file(s) from ${report.targetDir}: ${names}"
     }
 
     private static String formatReport(IngestReport report) {
