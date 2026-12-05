@@ -59,17 +59,15 @@ final class Cleaner {
     }
 
     private static boolean isGeneratedXml(Path file) {
-        file.getFileName().with {
-            fileName ->
+            file.getFileName().with { fileName ->
                 fileName == null
                     ? false
-                    : fileName.toString().with {
-                        name ->
-                            name.startsWith(PREFIX)
-                            && name.endsWith(SUFFIX)
-                            && name.length() > PREFIX.length() + SUFFIX.length()`
+                    : fileName.toString().with { name ->
+                        name.startsWith(PREFIX) &&
+                            name.endsWith(SUFFIX) &&
+                            name.length() > PREFIX.length() + SUFFIX.length()
                     }
+            }
         }
-    }
 
 }

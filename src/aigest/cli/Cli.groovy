@@ -1,4 +1,15 @@
-static CliOptions parse(String[] args) {
+package aigest.cli
+
+import groovy.transform.CompileStatic
+import java.nio.file.Path
+import java.nio.file.Paths
+
+@CompileStatic
+final class Cli {
+
+    private Cli() { }
+
+    static CliOptions parse(String[] args) {
         String profile = null
         Path repoRoot = Paths.get('.')
         Path outputFile = null
@@ -6,7 +17,6 @@ static CliOptions parse(String[] args) {
         boolean includeGitLogs = false
         boolean showHelp = false
         boolean showVersion = false
-        boolean clean = false
 
         List<String> tokens = args != null ? Arrays.asList(args) : Collections.<String>emptyList()
 
@@ -57,15 +67,6 @@ static CliOptions parse(String[] args) {
                     if (arg.startsWith('-')) {
                         throw new IllegalArgumentException("Unknown option: ${arg}")
                     }
-                    if (arg == 'clean' && profile == null && !clean) {
-                        clean = true
-                        break
-                    }
-                    if (clean) {
-                        throw new IllegalArgumentException(
-                            "Unexpected argument '${arg}' for 'clean' command."
-                        )
-                    }
                     if (profile != null) {
                         throw new IllegalArgumentException(
                             "Multiple profiles specified ('${profile}' and '${arg}'). Only one profile can run at a time."
@@ -91,24 +92,19 @@ static CliOptions parse(String[] args) {
             globalConfig,
             includeGitLogs,
             showHelp,
-            showVersion,
-            clean
+            showVersion
         )
     }
 
     static String usage() {
         return '''
             Usage: aigest [profile] [options]
-                   aigest clean [-d <path>]
-
-            Commands:
-            clean                     Delete all generated aigest-*.xml files in the target directory
 
             Arguments:
             [profile]                 Optional profile name from aigest.json (runs main config if omitted)
 
             Options:
-            -o, --output <path>       Output .xml file path (default: aigest-output.xml or aigest-<profile>.xml)
+            -o, --output <path>       Output .xml file path (default: aigest-output.txt or aigest-<profile>.xml)
             -d, --dir <path>          Target repository root directory (default: current directory)
             -c, --global-config <p>   Global config path (default: ~/.config/aigest/aigest.json)
                 --include-logs        Include git commit logs in output
@@ -117,3 +113,5 @@ static CliOptions parse(String[] args) {
             -h, --help                Show this help message
         '''.stripIndent().trim()
     }
+
+}
