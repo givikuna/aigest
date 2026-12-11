@@ -1,6 +1,7 @@
 .vscode
 .devenv
 .direnv
+bin
 
 .gradle
 node_modules
