@@ -1,3 +1,23 @@
 {
-    "excludeFile": ["flake.lock", "devenv.lock"]
+    "excludeFile": ["flake.lock", "devenv.lock", "package-lock.json"],
+    "profiles": {
+        "flakey": {
+            "includeOnly": {
+                "files": [
+                    "flake.nix",
+                    "devenv.nix",
+                    "package.json",
+                    ".prettierrc",
+                    ".groovylintrc.json",
+                    ".version",
+                    ".gitignore",
+                    ".gitattributes",
+                    ".envrc",
+                    "build.gradle",
+                    "settings.gradle"
+                ],
+                "dirs": ["./nix", "./scripts/"]
+            }
+        }
+    }
 }

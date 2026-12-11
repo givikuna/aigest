@@ -4,8 +4,9 @@
   groovy,
   jdk,
   jre_headless,
-  makeWrapper,
   git,
+  nushell,
+  runtimeShell,
 }:
 
 stdenv.mkDerivation {
@@ -17,38 +18,23 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     groovy
     jdk
-    makeWrapper
+    nushell
   ];
 
   buildPhase = ''
     runHook preBuild
-
-    mkdir -p build/classes
-    find src/aigest -name "*.groovy" > sources.txt
-    groovyc -d build/classes @sources.txt
-
-    if [ -d src/resources ]; then
-      cp -r src/resources/* build/classes/ 2>/dev/null || true
-    fi
-
-    cp .version build/classes/.version
-
-    jar --create --file build/aigest.jar --main-class aigest.Main -C build/classes .
-
+    nu --no-config-file ${./scripts/build.nu}
     runHook postBuild
   '';
 
   installPhase = ''
     runHook preInstall
-
-    mkdir -p $out/share/aigest $out/bin
-    cp build/aigest.jar $out/share/aigest/aigest.jar
-
-    makeWrapper ${jre_headless}/bin/java $out/bin/aigest \
-      --add-flags "-cp $out/share/aigest/aigest.jar:${groovy}/lib/*" \
-      --add-flags "aigest.Main" \
-      --prefix PATH : ${lib.makeBinPath [ git ]}
-
+    nu --no-config-file ${./scripts/install.nu} \
+      --out "$out" \
+      --java "${jre_headless}/bin/java" \
+      --groovy-lib "${groovy}/lib" \
+      --git-bin "${lib.makeBinPath [ git ]}" \
+      --runtime-shell "${runtimeShell}"
     runHook postInstall
   '';
 
