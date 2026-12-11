@@ -86,18 +86,20 @@ The one at the root of your repo has a higher hierarchy than the one as a dotfil
 - `c`, `--global-config <path>` - Path to the global file `$XDG_CONFIG_HOME/aigest/aigest.json` (fallback: `~/.config/aigest/aigest.json`)
 - `--include-logs` - Include the last 50 Git commits in the output
 - `--no-logs` - Omit git commits from the output (default)
+- `--clean` - Remove all `aigest-*xml` files in the directory instead of generating output
 - `-v`, `--version` - Prints the version
 - `-h`, `--help` - Helps You, HOPEFULLY
 
 ### Configuration Reference
 
-| Key           | Type      | Default | Description                                                                                                              |
-| ------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `override`    | `boolean` | `false` | When true in a repository `aigest.json`, discards the entire global config (both global base rules and global profiles). |
-| `includeOnly` | `object`  | `{}`    | Allowlist of specific files or directories. When active, takes precedence over `.gitignore`, `dir`, and `ext` rules.     |
-| `ext`         | `object`  | `{}`    | Rules keyed by file extension.                                                                                           |
-| `dir`         | `object`  | `{}`    | Rules keyed by repository-relative directory path.                                                                       |
-| `profiles`    | `object`  | `{}`    | Named rule sets that can be selected on the CLI.                                                                         |
+| Key           | Type       | Default | Description                                                                                                              |
+| ------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `override`    | `boolean`  | `false` | When true in a repository `aigest.json`, discards the entire global config (both global base rules and global profiles). |
+| `includeOnly` | `object`   | `{}`    | Allowlist of specific files or directories. When active, takes precedence over `.gitignore`, `dir`, and `ext` rules.     |
+| `excludeFile` | `string[]` | `[]`    | Explicit list of repository-relative files paths (from the root) that are excluded from the output.                      |
+| `ext`         | `object`   | `{}`    | Rules keyed by file extension.                                                                                           |
+| `dir`         | `object`   | `{}`    | Rules keyed by repository-relative directory path.                                                                       |
+| `profiles`    | `object`   | `{}`    | Named rule sets that can be selected on the CLI.                                                                         |
 
 #### Include-Only Rules
 
@@ -125,6 +127,22 @@ Example:
 ```
 
 _(In the example above, only `README.md` and `src/aigest/Main.groovy` are included because `files` takes precedence over `dirs`.)_
+
+#### Exclude File Rules
+
+`excludeFile` is a list of repository-relative file paths (from the root) tht are always excluded in the generated `XML` regardless of `includeOnly`, `.gitignore`, `dir`, or `ext` rules.
+
+Paths are normalized the same way as `dir` keys and `includeOnly.files`.
+
+Example:
+
+```Json
+"excludeFile": [
+    "src/generated/Schema.groovy",
+    "docs/internal-notes.md",
+    "test/fixtures/large-snapshot.json"
+]
+```
 
 #### Extension Rules
 
