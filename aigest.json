@@ -1,1 +1,3 @@
-{}
+{
+    "excludeFile": ["flake.lock", "devenv.lock"]
+}

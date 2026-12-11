@@ -10,7 +10,7 @@
 
 stdenv.mkDerivation {
   pname = "aigest";
-  version = "0.1.2";
+  version = lib.strings.trim (builtins.readFile ../.version);
 
   src = lib.cleanSource ../.;
 
@@ -30,6 +30,8 @@ stdenv.mkDerivation {
     if [ -d src/resources ]; then
       cp -r src/resources/* build/classes/ 2>/dev/null || true
     fi
+
+    cp .version build/classes/.version
 
     jar --create --file build/aigest.jar --main-class aigest.Main -C build/classes .
 

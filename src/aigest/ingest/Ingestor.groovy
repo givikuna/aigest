@@ -296,6 +296,7 @@ final class Ingestor {
         GitIgnoreFilter gitignore = rules.hasIncludeOnly()
             ? GitIgnoreFilter.EMPTY
             : GitIgnoreFilter.load(repoRoot)
+
         Path normalizedOutput = outputFile.toAbsolutePath().normalize()
 
         FileWalker.collect(repoRoot, rules, gitignore).flatMap { List<Path> paths ->

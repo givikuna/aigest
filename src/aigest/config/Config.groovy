@@ -1,3 +1,4 @@
+// src/aigest/config/Config.groovy
 package aigest.config
 
 import aigest.rules.DirMatcher.DirRule
@@ -19,17 +20,26 @@ final class Config {
         final Map<String, ExtRule> extRules
         final Map<String, DirRule> dirRules
         final IncludeOnlyRule includeOnly
+        final Set<String> excludeFiles
 
         ProfileSpec(
             boolean overrideGlobal,
             Map<String, ExtRule> extRules,
             Map<String, DirRule> dirRules,
-            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE
+            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE,
+            Set<String> excludeFiles = Collections.<String>emptySet()
         ) {
             this.overrideGlobal = overrideGlobal
+
             this.extRules = Collections.unmodifiableMap(new LinkedHashMap<String, ExtRule>(extRules))
+
             this.dirRules = Collections.unmodifiableMap(new LinkedHashMap<String, DirRule>(dirRules))
+
             this.includeOnly = includeOnly ?: IncludeOnlyRule.None.INSTANCE
+
+            this.excludeFiles = excludeFiles != null
+                ? Collections.unmodifiableSet(new LinkedHashSet<String>(excludeFiles))
+                : Collections.<String>emptySet()
         }
 
     }
@@ -41,7 +51,8 @@ final class Config {
             Collections.<String, ExtRule>emptyMap(),
             Collections.<String, DirRule>emptyMap(),
             Collections.<String, ProfileSpec>emptyMap(),
-            IncludeOnlyRule.None.INSTANCE
+            IncludeOnlyRule.None.INSTANCE,
+            Collections.<String>emptySet()
         )
 
         final boolean overrideGlobal
@@ -49,19 +60,24 @@ final class Config {
         final Map<String, DirRule> dirRules
         final Map<String, ProfileSpec> profiles
         final IncludeOnlyRule includeOnly
+        final Set<String> excludeFiles
 
         ConfigFile(
             boolean overrideGlobal,
             Map<String, ExtRule> extRules,
             Map<String, DirRule> dirRules,
             Map<String, ProfileSpec> profiles,
-            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE
+            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE,
+            Set<String> excludeFiles = Collections.<String>emptySet()
         ) {
             this.overrideGlobal = overrideGlobal
             this.extRules = Collections.unmodifiableMap(new LinkedHashMap<String, ExtRule>(extRules))
             this.dirRules = Collections.unmodifiableMap(new LinkedHashMap<String, DirRule>(dirRules))
             this.profiles = Collections.unmodifiableMap(new LinkedHashMap<String, ProfileSpec>(profiles))
             this.includeOnly = includeOnly ?: IncludeOnlyRule.None.INSTANCE
+            this.excludeFiles = excludeFiles != null
+                ? Collections.unmodifiableSet(new LinkedHashSet<String>(excludeFiles))
+                : Collections.<String>emptySet()
         }
 
     }
@@ -72,17 +88,22 @@ final class Config {
         final Map<String, ExtRule> extRules
         final Map<String, DirRule> dirRules
         final IncludeOnlyRule includeOnly
+        final Set<String> excludeFiles
 
         ResolvedConfig(
             String activeProfile,
             Map<String, ExtRule> extRules,
             Map<String, DirRule> dirRules,
-            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE
+            IncludeOnlyRule includeOnly = IncludeOnlyRule.None.INSTANCE,
+            Set<String> excludeFiles = Collections.<String>emptySet()
         ) {
             this.activeProfile = activeProfile
             this.extRules = Collections.unmodifiableMap(new LinkedHashMap<String, ExtRule>(extRules))
             this.dirRules = Collections.unmodifiableMap(new LinkedHashMap<String, DirRule>(dirRules))
             this.includeOnly = includeOnly ?: IncludeOnlyRule.None.INSTANCE
+            this.excludeFiles = excludeFiles != null
+                ? Collections.unmodifiableSet(new LinkedHashSet<String>(excludeFiles))
+                : Collections.<String>emptySet()
         }
 
     }
@@ -102,7 +123,8 @@ final class Config {
                 'main',
                 mergeMap(safeGlobal.extRules, safeRepo.extRules),
                 mergeMap(safeGlobal.dirRules, safeRepo.dirRules),
-                mergeIncludeOnly(safeGlobal.includeOnly, safeRepo.includeOnly)
+                mergeIncludeOnly(safeGlobal.includeOnly, safeRepo.includeOnly),
+                mergeSet(safeGlobal.excludeFiles, safeRepo.excludeFiles)
             ))
         }
 
@@ -122,7 +144,8 @@ final class Config {
                     profileName,
                     repoProfile.extRules,
                     repoProfile.dirRules,
-                    repoProfile.includeOnly
+                    repoProfile.includeOnly,
+                    repoProfile.excludeFiles
                 ))
             }
 
@@ -135,12 +158,16 @@ final class Config {
             IncludeOnlyRule baseIncludeOnly = globalProfile != null
                 ? mergeIncludeOnly(safeGlobal.includeOnly, globalProfile.includeOnly)
                 : safeGlobal.includeOnly
+            Set<String> baseExcludeFiles = globalProfile != null
+                ? mergeSet(safeGlobal.excludeFiles, globalProfile.excludeFiles)
+                : safeGlobal.excludeFiles
 
             return Result.<ResolvedConfig, String>ok(new ResolvedConfig(
                 profileName,
                 mergeMap(baseExt, repoProfile.extRules),
                 mergeMap(baseDir, repoProfile.dirRules),
-                mergeIncludeOnly(baseIncludeOnly, repoProfile.includeOnly)
+                mergeIncludeOnly(baseIncludeOnly, repoProfile.includeOnly),
+                mergeSet(baseExcludeFiles, repoProfile.excludeFiles)
             ))
         }
 
@@ -149,7 +176,8 @@ final class Config {
                 profileName,
                 globalProfile.extRules,
                 globalProfile.dirRules,
-                globalProfile.includeOnly
+                globalProfile.includeOnly,
+                globalProfile.excludeFiles
             ))
         }
 
@@ -157,7 +185,8 @@ final class Config {
             profileName,
             mergeMap(safeGlobal.extRules, globalProfile.extRules),
             mergeMap(safeGlobal.dirRules, globalProfile.dirRules),
-            mergeIncludeOnly(safeGlobal.includeOnly, globalProfile.includeOnly)
+            mergeIncludeOnly(safeGlobal.includeOnly, globalProfile.includeOnly),
+            mergeSet(safeGlobal.excludeFiles, globalProfile.excludeFiles)
         ))
     }
 
@@ -182,6 +211,20 @@ final class Config {
         }
 
         Collections.unmodifiableMap(merged)
+    }
+
+    private static <T> Set<T> mergeSet(Set<T> base, Set<T> override) {
+        Set<T> merged = new LinkedHashSet<T>()
+
+        if (base != null) {
+            merged.addAll(base)
+        }
+
+        if (override != null) {
+            merged.addAll(override)
+        }
+
+        Collections.unmodifiableSet(merged)
     }
 
 }

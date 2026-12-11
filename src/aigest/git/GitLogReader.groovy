@@ -19,7 +19,7 @@ final class GitLogReader {
     }
 
     static Result<String, String> read(Path repoRoot, int limit) {
-        return Result.<String>trying("reading git log for ${repoRoot}") {
+        Result.<String>trying("reading git log for ${repoRoot}") {
             ProcessBuilder pb = new ProcessBuilder(
                 'git', '-C', repoRoot.toString(), 'log',
                 '--pretty=format:%ai|%s',
@@ -37,7 +37,7 @@ final class GitLogReader {
                 throw new IOException("git log exited ${code}: ${stderr.trim()}")
             }
 
-            return stdout.trim()
+            stdout.trim()
         }
     }
 

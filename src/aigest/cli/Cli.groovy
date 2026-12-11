@@ -17,6 +17,7 @@ final class Cli {
         boolean includeGitLogs = false
         boolean showHelp = false
         boolean showVersion = false
+        boolean clean = false
 
         List<String> tokens = args != null ? Arrays.asList(args) : Collections.<String>emptyList()
 
@@ -32,6 +33,9 @@ final class Cli {
                 case '-v':
                 case '--version':
                     showVersion = true
+                    break
+                case '--clean':
+                    clean = true
                     break
                 case '-o':
                 case '--output':
@@ -85,30 +89,32 @@ final class Cli {
             outputFile = repoRoot.resolve(defaultName)
         }
 
-        return new CliOptions(
+        new CliOptions(
             profile,
             repoRoot,
             outputFile,
             globalConfig,
             includeGitLogs,
             showHelp,
-            showVersion
+            showVersion,
+            clean
         )
     }
 
     static String usage() {
-        return '''
+        '''
             Usage: aigest [profile] [options]
 
             Arguments:
             [profile]                 Optional profile name from aigest.json (runs main config if omitted)
 
             Options:
-            -o, --output <path>       Output .xml file path (default: aigest-output.txt or aigest-<profile>.xml)
+            -o, --output <path>       Output .xml file path (default: aigest-output.xml or aigest-<profile>.xml)
             -d, --dir <path>          Target repository root directory (default: current directory)
             -c, --global-config <p>   Global config path (default: ~/.config/aigest/aigest.json)
                 --include-logs        Include git commit logs in output
                 --no-logs             Exclude git commit logs from output (default)
+                --clean               Remove all aigest-*.xml files in the target directory
             -v, --version             Display version information
             -h, --help                Show this help message
         '''.stripIndent().trim()

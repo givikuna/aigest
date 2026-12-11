@@ -2,6 +2,11 @@
 .devenv
 .direnv
 
+.gradle
+node_modules
+
 result
 
 aigest-output.xml
+
+build

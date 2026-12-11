@@ -4,8 +4,8 @@
         "NglParseError": {
             "enabled": false
         },
-        "convention.TrailingComma": "on",
-        "unnecessary.UnnecessaryReturnKeyword": "on",
+        "convention.TrailingComma": "info",
+        "unnecessary.UnnecessaryReturnKeyword": "info",
         "formatting.SpaceAroundMapEntryColon": "off",
         "formatting.Indentation": {
             "spacesPerIndentLevel": 4,
@@ -17,19 +17,18 @@
         "VariableName": {
             "severity": "info"
         },
-        "UnnecessaryParenthesesForMethodCallWithClosure": "on",
-        "UnnecessarySemicolon": "on",
-        "UnnecessaryGString": "on",
-        "SpaceAfterWhile": "on",
-        "SpaceBeforeClosingBrace": "on",
-        "SpaceAfterComma": "on",
-        "IfStatementBraces": "off",
+        "UnnecessaryParenthesesForMethodCallWithClosure": "info",
+        "UnnecessarySemicolon": "info",
+        "UnnecessaryGString": "info",
+        "SpaceAfterWhile": "info",
+        "SpaceBeforeClosingBrace": "info",
+        "SpaceAfterComma": "info",
+        "BracesForIfElse": "off",
         "ConsecutiveBlankLines": "off",
-        "BracesForForLoop": "off",
-        "ExplicitLinkedListInstantiation": "on",
+        "ForStatementBraces": "off",
+        "ExplicitLinkedListInstantiation": "info",
         "FileEndsWithoutNewline": "off",
         "DuplicateImport": "off",
-        "IndentationClosingBraces": "on",
-        "MisorderedStaticImports": "on"
+        "MisorderedStaticImports": "info"
     }
 }

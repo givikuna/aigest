@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "prettier-plugin-groovy": "^0.2.1"
+  }
+}

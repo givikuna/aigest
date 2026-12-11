@@ -51,17 +51,34 @@ final class ConfigLoader {
 
         Map<String, ExtRule> extRules = parseExtRules(root.get('ext'))
         Map<String, DirRule> dirRules = parseDirRules(root.get('dir'))
-        Map<String, Config.ProfileSpec> profiles =
-                                    parseProfiles(root.get('profiles'))
-        IncludeOnlyRule includeOnly   = parseIncludeOnly(root.get('includeOnly'))
+        Map<String, Config.ProfileSpec> profiles = parseProfiles(root.get('profiles'))
+        IncludeOnlyRule includeOnly = parseIncludeOnly(root.get('includeOnly'))
+        Set<String> excludeFiles = parseExcludeFiles(root.get('excludeFile'))
 
         new Config.ConfigFile(
             overrideGlobal,
             extRules,
             dirRules,
             profiles,
-            includeOnly
+            includeOnly,
+            excludeFiles
         )
+    }
+
+    private static Set<String> parseExcludeFiles(Object raw) {
+        List<String> rawItems = raw instanceof String
+            ? Collections.singletonList((String) raw)
+            : toStringList(raw)
+
+        Set<String> result = new LinkedHashSet<String>()
+        for (String item : rawItems) {
+            String norm = PathUtils.normalizeRelPath(item)
+            if (!norm.isEmpty()) {
+                result.add(norm)
+            }
+        }
+
+        result
     }
 
     private static IncludeOnlyRule parseIncludeOnly(Object raw) {
@@ -157,13 +174,13 @@ final class ConfigLoader {
                     try {
                         depthMap.put(Integer.parseInt(k), RegexSet.fromStrings(patterns))
                     } catch (NumberFormatException ignored) {
-                        // handler
+                    // handler
                     }
                 }
             }
         }
 
-        return new DirAllow(ignoreAllOfExt, unbounded, depthMap)
+        new DirAllow(ignoreAllOfExt, unbounded, depthMap)
     }
 
     private static Map<String, Config.ProfileSpec> parseProfiles(Object raw) {
@@ -184,7 +201,8 @@ final class ConfigLoader {
                 truthy(m.get('override')),
                 parseExtRules(m.get('ext')),
                 parseDirRules(m.get('dir')),
-                parseIncludeOnly(m.get('includeOnly'))
+                parseIncludeOnly(m.get('includeOnly')),
+                parseExcludeFiles(m.get('excludeFile'))
             ))
         }
 
@@ -195,7 +213,7 @@ final class ConfigLoader {
         o instanceof Boolean && (Boolean) o
     }
 
-     private static List<String> toStringList(Object raw) {
+    private static List<String> toStringList(Object raw) {
         raw instanceof List
             ? ((List) raw)
                 .findAll { Object o -> o != null }
@@ -217,7 +235,7 @@ final class ConfigLoader {
             )
         }
 
-        return result
+        result
     }
 
 }

@@ -30,36 +30,32 @@ final class Cleaner {
     }
 
     static Result<CleanReport, String> clean(Path repoRoot) {
-        if (repoRoot == null || !Files.exists(repoRoot)) {
-            return Result.<CleanReport, String>err("Target directory does not exist: ${repoRoot}")
-        }
+        repoRoot == null || !Files.exists(repoRoot)
+            ? Result.<CleanReport, String>err("Target directory does not exist: ${repoRoot}")
+            :(!Files.isDirectory(repoRoot)
+                ? Result.<CleanReport, String>err("Target path is not a directory: ${repoRoot}")
+                : Result.<CleanReport>trying("cleaning ${repoRoot}") {
+                    List<Path> matches
+                    Files.list(repoRoot).withCloseable { Stream<Path> stream ->
+                        matches = stream
+                            .filter { Path p -> Files.isRegularFile(p) && isGeneratedXml(p) }
+                            .sorted()
+                            .collect(Collectors.<Path>toList())
+                    }
 
-        if (!Files.isDirectory(repoRoot)) {
-            return Result.<CleanReport, String>err("Target path is not a directory: ${repoRoot}")
-        }
+                    List<Path> deleted = new ArrayList<Path>(matches.size())
+                    for (Path file : matches) {
+                        if (Files.deleteIfExists(file)) {
+                            deleted.add(file)
+                        }
+                    }
 
-        Result.<CleanReport>trying("cleaning ${repoRoot}") {
-            List<Path> matches
-            Files.list(repoRoot).withCloseable { Stream<Path> stream ->
-                matches = stream
-                    .filter { Path p -> Files.isRegularFile(p) && isGeneratedXml(p) }
-                    .sorted()
-                    .collect(Collectors.<Path>toList())
-            }
-
-            List<Path> deleted = new ArrayList<Path>(matches.size())
-            for (Path file : matches) {
-                if (Files.deleteIfExists(file)) {
-                    deleted.add(file)
-                }
-            }
-
-            new CleanReport(repoRoot, deleted)
-        }
+                    new CleanReport(repoRoot, deleted)
+                })
     }
 
     private static boolean isGeneratedXml(Path file) {
-            file.getFileName().with { fileName ->
+        file.getFileName().with { fileName ->
                 fileName == null
                     ? false
                     : fileName.toString().with { name ->
@@ -67,7 +63,7 @@ final class Cleaner {
                             name.endsWith(SUFFIX) &&
                             name.length() > PREFIX.length() + SUFFIX.length()
                     }
-            }
         }
+    }
 
 }

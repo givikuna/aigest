@@ -1,1 +1,5 @@
-*.json linguist-detectable=true
+*.gradle linguist-detectable=true
+
+*.fish linguist-detectable=true
+
+*.json linguist-detectable=false
