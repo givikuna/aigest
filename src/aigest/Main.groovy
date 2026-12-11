@@ -137,8 +137,8 @@ final class Main {
             .flatMap { Action action -> runAction(action, out) }
             .<Integer>fold(
                 { String error ->
-                    err.println("${Version.NAME}: error: ${error}")
-                    Integer.valueOf(1)
+                         err.println("${Version.NAME}: error: ${error}")
+                         Integer.valueOf(1)
                 },
                 { Integer code -> code }
             ).intValue()

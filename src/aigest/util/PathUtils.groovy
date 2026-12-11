@@ -40,7 +40,7 @@ final class PathUtils {
                     it >= 0
                     ? normalizedRelPath.substring(it + 1)
                     : normalizedRelPath
-                })
+            })
     }
 
     static String extractExt(String fileName) {

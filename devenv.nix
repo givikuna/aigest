@@ -21,6 +21,10 @@
 
     bash
     fish
+    nushell
+
+    prettier
+    prettierd
   ];
 
   scripts.disable-redhat-java.exec = ''
@@ -38,6 +42,38 @@
   scripts.jdk-links-task.exec = ''
     fish ./scripts/jdk-links-task.fish
   '';
+
+  scripts.gfmt.exec = ''
+    bash ./scripts/gr-fmt.sh
+  '';
+
+  scripts.groovy-fmt.exec = ''
+    nu --no-config-file "$DEVENV_ROOT/scripts/groovy-fmt.nu" "$@"
+  '';
+
+  scripts.groovy-lint.exec = ''
+    nu --no-config-file "$DEVENV_ROOT/scripts/groovy-lint.nu" "$@"
+  '';
+
+  git-hooks.hooks.groovy-format = {
+    enable = true;
+    name = "Format and lint Groovy";
+    entry = toString (
+      pkgs.writeShellScript "groovy-format-hook" ''
+        export PATH="${
+          pkgs.lib.makeBinPath [
+            pkgs.nushell
+            pkgs.npm-groovy-lint
+            pkgs.nodejs
+            pkgs.jdk21
+          ]
+        }:$PATH"
+        exec nu --no-config-file ./scripts/groovy-fmt.nu --javaexecutable "${pkgs.jdk21}/bin/java" "$@"
+      ''
+    );
+    files = "\\.groovy$";
+    language = "system";
+  };
 
   tasks."ide:jdk-links" = {
     exec = ''

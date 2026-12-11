@@ -1,4 +1,5 @@
 {
+    "plugins": ["prettier-plugin-groovy"],
     "tabWidth": 4,
     "printWidth": 90,
     "semi": true,
@@ -15,6 +16,14 @@
             "files": ["*.json", "*.jsonc", ".eslintrc", ".prettierrc"],
             "options": {
                 "trailingComma": "none"
+            }
+        },
+        {
+            "files": ["*.groovy", "*.gradle"],
+            "options": {
+                "parser": "groovy",
+                "semi": false,
+                "singleQuote": true
             }
         }
     ]

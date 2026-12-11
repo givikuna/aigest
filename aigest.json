@@ -14,7 +14,9 @@
                     ".gitattributes",
                     ".envrc",
                     "build.gradle",
-                    "settings.gradle"
+                    "settings.gradle",
+                    "./src/aigest/Main.groovy",
+                    "./src/aigest/Version.groovy"
                 ],
                 "dirs": ["./nix", "./scripts/"]
             }

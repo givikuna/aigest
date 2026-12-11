@@ -75,7 +75,7 @@ final class ExtMatcher {
             if (ignoreAllRegex.matchesAny(fileName) ||
                 ignoreAllRegex.matchesAny(normalizedRelPath)) {
                 return true
-            }
+                }
 
             ignoreAllRegexIn.any { String dirKey, RegexSet rs ->
                 PathUtils.isInsideDir(normalizedRelPath, dirKey) &&

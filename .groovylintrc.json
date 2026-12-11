@@ -23,12 +23,15 @@
         "SpaceAfterWhile": "info",
         "SpaceBeforeClosingBrace": "info",
         "SpaceAfterComma": "info",
-        "BracesForIfElse": "off",
         "ConsecutiveBlankLines": "off",
-        "ForStatementBraces": "off",
         "ExplicitLinkedListInstantiation": "info",
         "FileEndsWithoutNewline": "off",
         "DuplicateImport": "off",
-        "MisorderedStaticImports": "info"
+        "MisorderedStaticImports": "info",
+        "BracesForIfElse": "off",
+        "ForStatementBraces": "off",
+        "IfStatementBraces": "off",
+        "ElseBlockBraces": "off",
+        "WhileStatementBraces": "off"
     }
 }

@@ -48,4 +48,5 @@ final class RegexSet {
 
         return false
     }
+
 }

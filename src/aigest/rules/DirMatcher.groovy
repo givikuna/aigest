@@ -90,7 +90,7 @@ final class DirMatcher {
             if (unboundedRegex.matchesAny(fileName) ||
                 unboundedRegex.matchesAny(normalizedRelPath)) {
                 return true
-            }
+                }
 
             depthRegex.any { Integer maxDepth, RegexSet rs ->
                 depth <= maxDepth.intValue() &&
