@@ -21,7 +21,7 @@ final class OutputWriter {
 
         Files.writeString(normalized, content, StandardCharsets.UTF_8)
 
-        return normalized
+        normalized
     }
 
 }

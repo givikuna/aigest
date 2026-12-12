@@ -1,4 +1,3 @@
-// src/aigest/config/Config.groovy
 package aigest.config
 
 import aigest.rules.DirMatcher.DirRule

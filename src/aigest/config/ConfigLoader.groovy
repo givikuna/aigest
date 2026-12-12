@@ -35,14 +35,12 @@ final class ConfigLoader {
             return Result.<Config.ConfigFile, String>ok(Config.ConfigFile.EMPTY)
         }
 
-        return Result.<Config.ConfigFile>trying("parsing ${file}") {
-            Object parsed = new JsonSlurper().parse(file.toFile())
-
-            if (!(parsed instanceof Map)) {
-                return Config.ConfigFile.EMPTY
+        Result.<Config.ConfigFile>trying("parsing ${file}") {
+            (new JsonSlurper().parse(file.toFile())).with { parsed ->
+                !(parsed instanceof Map)
+                    ? Config.ConfigFile.EMPTY
+                    : fromMap((Map) parsed)
             }
-
-            return fromMap((Map) parsed)
         }
     }
 
@@ -71,6 +69,7 @@ final class ConfigLoader {
             : toStringList(raw)
 
         Set<String> result = new LinkedHashSet<String>()
+
         for (String item : rawItems) {
             String norm = PathUtils.normalizeRelPath(item)
             if (!norm.isEmpty()) {
@@ -82,16 +81,13 @@ final class ConfigLoader {
     }
 
     private static IncludeOnlyRule parseIncludeOnly(Object raw) {
-        if (!(raw instanceof Map)) {
-            return IncludeOnlyRule.None.INSTANCE
-        }
-
-        Map m = (Map) raw
-
-        IncludeOnlyRule.of(
-            toStringList(m.get('dirs')),
-            toStringList(m.get('files'))
-        )
+        (!(raw instanceof Map))
+            ? IncludeOnlyRule.None.INSTANCE
+            : ((Map) raw).with { m ->
+                IncludeOnlyRule.of(
+                    toStringList(m.get('dirs')),
+                    toStringList(m.get('files')))
+            }
     }
 
     private static Map<String, ExtRule> parseExtRules(Object raw) {
@@ -108,23 +104,21 @@ final class ConfigLoader {
             }
         }
 
-        return result
+        result
     }
 
     private static ExtRule parseExtRule(Object raw) {
-        if (!(raw instanceof Map)) return null
-
-        Map m = (Map) raw
-
-        if (truthy(m.get('ignore'))) {
-            return ExtIgnore.INSTANCE
-        }
-
-        return new ExtAllow(
-            toStringList(m.get('ignoreAllIn')),
-            toRegexSetMap(m.get('ignoreAllRegexIn')),
-            RegexSet.fromStrings(toStringList(m.get('ignoreAllRegex')))
-        )
+        (!(raw instanceof Map))
+            ? null
+            : ((Map) raw).with { m ->
+                truthy(m.get('ignore'))
+                    ? ExtIgnore.INSTANCE
+                    :         new ExtAllow(
+                toStringList(m.get('ignoreAllIn')),
+                toRegexSetMap(m.get('ignoreAllRegexIn')),
+                 RegexSet.fromStrings(toStringList(m.get('ignoreAllRegex')))
+                                )
+            }
     }
 
     private static Map<String, DirRule> parseDirRules(Object raw) {
@@ -143,7 +137,7 @@ final class ConfigLoader {
             }
         }
 
-        return result
+        result
     }
 
     private static DirRule parseDirRule(Object raw) {

@@ -80,6 +80,7 @@
       mkdir -p "$DEVENV_ROOT/.devenv"
       ln -sfn "${pkgs.jdk21.home}" "$DEVENV_ROOT/.devenv/jdk21"
       ln -sfn "${pkgs.jdk25.home}" "$DEVENV_ROOT/.devenv/jdk25"
+      ln -sfn "${pkgs.gradle}/lib/gradle" "$DEVENV_ROOT/.devenv/gradle"
     '';
     before = [ "devenv:enterShell" ];
   };
