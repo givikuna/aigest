@@ -107,7 +107,7 @@ The one at the root of your repo has a higher hierarchy than the one as a dotfil
 
 | Key     | Type       | Description                                                                                                                                                                                               |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files` | `string[]` | Exact repository-relative file paths to include. When non-empty, **takes precedence over `dirs`** and bypasses all ignore rules, it merges with `dirs` if `dirs` exists (`.gitignore`, `dir`, and `ext`). |
+| `files` | `string[]` | Exact repository-relative file paths to include. |
 | `dirs`  | `string[]` | Repository-relative directory paths to include recursively. Bypasses all ignore rules (`.gitignore`, `dir`, and `ext`). Use `"."` or `""` for the entire repository.                                      |
 
 When an `includeOnly` rule is active (either `files` or `dirs` is non-empty):
@@ -115,7 +115,6 @@ When an `includeOnly` rule is active (either `files` or `dirs` is non-empty):
 - All `.gitignore`, `dir`, and `ext` ignore rules are ignored.
 - Hardcoded `.git` directory skipping, output file self-exclusion, and binary file detection still apply.
 - If both `files` and `dirs` are specified, `files` wins and `dirs` is ignored.
-- Across config layers (global base, global profile, repo base/profile), a higher-precedence active `includeOnly` replaces a lower-precedence one.
 
 Example:
 
@@ -301,11 +300,11 @@ If the repository the `aigest.json` file sets `"override": true` at the top leve
 
 | Invocation                               | Condition                       | Effective Rule Precedence (Lowest to Highest)        |
 | ---------------------------------------- | ------------------------------- | ---------------------------------------------------- |
-| `aigest` (no profile → `main`)           | Default                         | Global Base → Repo Base                              |
+| `aigest` (no profile → `main`)           | Default                         | Global Base -> Repo Base                              |
 | `aigest <name>` (profile exists in repo) | `repoProfile.override: true`    | Repo Profile only                                    |
-| `aigest <name>` (profile exists in repo) | `repoProfile.override: false`   | Global Base → Global Profile (if any) → Repo Profile |
+| `aigest <name>` (profile exists in repo) | `repoProfile.override: false`   | Global Base -> Global Profile (if any) → Repo Profile |
 | `aigest <name>` (profile only in global) | `globalProfile.override: true`  | Global Profile only                                  |
-| `aigest <name>` (profile only in global) | `globalProfile.override: false` | Global Base → Global Profile                         |
+| `aigest <name>` (profile only in global) | `globalProfile.override: false` | Global Base -> Global Profile                         |
 | `aigest <name>` (not found in either)    | -                               | Error (exits with status `1`)                        |
 
 The top-level `ext` and `dir` rules (base repo file) are only used when running without a profile (`main`).

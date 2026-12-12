@@ -32,7 +32,7 @@
   '';
 
   scripts.fishable-redhat-java.exec = ''
-    fish ./scripts/disable-redhat-java.sh
+    fish ./scripts/fishable-redhat-java.fish
   '';
 
   scripts.launch-code.exec = ''
@@ -41,10 +41,6 @@
 
   scripts.jdk-links-task.exec = ''
     fish ./scripts/jdk-links-task.fish
-  '';
-
-  scripts.gfmt.exec = ''
-    bash ./scripts/gr-fmt.sh
   '';
 
   scripts.groovy-fmt.exec = ''
