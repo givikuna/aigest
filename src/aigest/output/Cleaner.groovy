@@ -32,7 +32,7 @@ final class Cleaner {
     static Result<CleanReport, String> clean(Path repoRoot) {
         repoRoot == null || !Files.exists(repoRoot)
             ? Result.<CleanReport, String>err("Target directory does not exist: ${repoRoot}")
-            :(!Files.isDirectory(repoRoot)
+            : (!Files.isDirectory(repoRoot)
                 ? Result.<CleanReport, String>err("Target path is not a directory: ${repoRoot}")
                 : Result.<CleanReport>trying("cleaning ${repoRoot}") {
                     List<Path> matches
